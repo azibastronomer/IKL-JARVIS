@@ -1,0 +1,43 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "IKL Jarvis",
+  "version": "0.1.0",
+  "identifier": "com.tauri.dev",
+  "build": {
+    "frontendDist": "www"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "IKL Jarvis",
+        "width": 800,
+        "height": 600,
+        "resizable": true,
+        "fullscreen": false
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "createUpdaterArtifacts": true,
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ]
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEU5NkI5M0E5RTJBMEQ3MjgKUldRbzE2RGlxWk5yNmQrSlk4NDZDamVkRno0M2ZrV3VVSW1iSE5MWC9id0hwMzNMV1hxbkN5dWIK",
+      "endpoints": [
+        "https://github.com/azibastronomer/IKL-JARVIS/releases/latest/download/latest.json"
+      ]
+    }
+  }
+}

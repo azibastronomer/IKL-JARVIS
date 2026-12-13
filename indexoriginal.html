@@ -1,0 +1,1628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IKL JARVIS™ — Personal Artificial Intelligence System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-obsidian: #050505;
+      --crimson-dark: #700000;
+      --crimson-ikl: #B00020;
+      --crimson-bright: #D40026;
+      --silver-metal: #A7A7A7;
+      --grey-tech: #585858;
+      --grey-dim: #2b2b2b;
+      --panel-bg: rgba(10, 5, 6, 0.78);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-obsidian);
+      color: var(--silver-metal);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Ambient deep black background with subtle radial crimson core & precision grid */
+    .hud-backdrop {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(176, 0, 32, 0.14) 0%, rgba(112, 0, 0, 0.06) 28%, rgba(5, 5, 5, 0.96) 62%, #050505 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .hud-grid-overlay {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(167, 167, 167, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(167, 167, 167, 0.025) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(circle at 50% 50%, rgba(0,0,0,0.85) 20%, transparent 80%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Main HUD Canvas */
+    #hudCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 5;
+    }
+
+    /* Branding Header & Tagline Frames */
+    .top-branding-wrap {
+      position: fixed;
+      top: clamp(10px, 2.2vh, 26px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 15;
+      pointer-events: none;
+      text-align: center;
+      width: min(92vw, 660px);
+    }
+
+    .brand-title-line {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 4px 18px 2px;
+      border-top: 1px solid rgba(167, 167, 167, 0.35);
+      position: relative;
+    }
+
+    .brand-title-line::before,
+    .brand-title-line::after {
+      content: "";
+      position: absolute;
+      top: -1px;
+      width: 18px;
+      height: 6px;
+      border-top: 2px solid var(--crimson-bright);
+    }
+    .brand-title-line::before {
+      left: -18px;
+      border-left: 1px solid rgba(167, 167, 167, 0.45);
+    }
+    .brand-title-line::after {
+      right: -18px;
+      border-right: 1px solid rgba(167, 167, 167, 0.45);
+    }
+
+    .jarvis-wordmark {
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      font-size: clamp(1.15rem, 2.5vw, 1.85rem);
+      color: #e6e6e6;
+      text-shadow: 0 0 18px rgba(212, 0, 38, 0.35);
+    }
+
+    .jarvis-wordmark span.crimson-accent {
+      color: var(--crimson-bright);
+    }
+
+    .tm-mark {
+      font-size: 0.55em;
+      vertical-align: super;
+      color: var(--crimson-bright);
+      letter-spacing: 0.05em;
+      font-weight: 700;
+    }
+
+    .bottom-tagline-wrap {
+      position: fixed;
+      bottom: clamp(10px, 2vh, 22px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 15;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      white-space: nowrap;
+    }
+
+    .tagline-bracket {
+      width: 24px;
+      height: 12px;
+      border-top: 1px solid rgba(167, 167, 167, 0.45);
+      border-bottom: 1px solid rgba(167, 167, 167, 0.45);
+      position: relative;
+    }
+
+    .tagline-bracket.left {
+      border-left: 2px solid var(--crimson-ikl);
+    }
+    .tagline-bracket.right {
+      border-right: 2px solid var(--crimson-ikl);
+    }
+
+    /* High-speed racing/sci-fi menu & dialogue transitions */
+    .snappy-panel {
+      transition:
+        transform 340ms cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 240ms cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 220ms ease;
+    }
+
+    .snappy-panel.panel-hidden {
+      opacity: 0;
+      transform: translateY(16px) skewX(-6deg) scale(0.965);
+      pointer-events: none;
+    }
+
+    .snappy-panel.panel-visible {
+      opacity: 1;
+      transform: translateY(0) skewX(0deg) scale(1);
+      pointer-events: auto;
+    }
+
+    .dialogue-box-anim {
+      transition:
+        transform 310ms cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 220ms ease-out;
+    }
+
+    .dialogue-box-anim.is-entering {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) skewX(-5deg);
+    }
+
+    .dialogue-box-anim.is-exiting {
+      opacity: 0;
+      transform: translateX(-50%) translateY(14px) skewX(-8deg) scale(0.97);
+    }
+
+    /* Asphalt Legends inspired skewed/angled crimson alert toast */
+    @keyframes asphaltErrorIn {
+      0% {
+        opacity: 0;
+        transform: translate3d(68px, -14px, 0) skewX(-18deg) scale(0.86);
+      }
+      55% {
+        opacity: 1;
+        transform: translate3d(-6px, 2px, 0) skewX(-14deg) scale(1.03);
+      }
+      78% {
+        transform: translate3d(3px, -1px, 0) skewX(-14deg) scale(0.99);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) skewX(-14deg) scale(1);
+      }
+    }
+
+    @keyframes asphaltErrorOut {
+      0% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) skewX(-14deg) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(84px, -8px, 0) skewX(-20deg) scale(0.9);
+      }
+    }
+
+    @keyframes asphaltGlintSweep {
+      0% {
+        left: -120%;
+      }
+      100% {
+        left: 160%;
+      }
+    }
+
+    @keyframes alertMicroShake {
+      0%, 100% { transform: translateX(0) skewX(-14deg); }
+      20% { transform: translateX(-4px) skewX(-14deg); }
+      40% { transform: translateX(4px) skewX(-14deg); }
+      60% { transform: translateX(-2px) skewX(-14deg); }
+      80% { transform: translateX(2px) skewX(-14deg); }
+    }
+
+    .asphalt-error-card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(105deg, rgba(24, 3, 7, 0.96) 0%, rgba(112, 0, 0, 0.88) 48%, rgba(35, 3, 8, 0.96) 100%);
+      border-left: 5px solid #ff1e38;
+      border-top: 1px solid rgba(212, 0, 38, 0.75);
+      border-right: 1px solid rgba(167, 167, 167, 0.25);
+      border-bottom: 2px solid var(--crimson-bright);
+      box-shadow:
+        0 12px 34px rgba(0, 0, 0, 0.85),
+        0 0 28px rgba(212, 0, 38, 0.36),
+        inset 0 0 18px rgba(212, 0, 38, 0.22);
+      animation: asphaltErrorIn 360ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .asphalt-error-card.shake-pulse {
+      animation: asphaltErrorIn 360ms cubic-bezier(0.16, 1, 0.3, 1) forwards, alertMicroShake 280ms ease 260ms;
+    }
+
+    .asphalt-error-card.exiting {
+      animation: asphaltErrorOut 280ms cubic-bezier(0.55, 0.06, 0.68, 0.19) forwards;
+    }
+
+    .asphalt-error-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 55%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), rgba(212, 0, 38, 0.35), transparent);
+      transform: skewX(-18deg);
+      animation: asphaltGlintSweep 1.15s cubic-bezier(0.22, 1, 0.36, 1) 140ms forwards;
+      pointer-events: none;
+    }
+
+    .unskew-content {
+      transform: skewX(14deg);
+    }
+
+    /* State button styling */
+    .state-btn {
+      background: rgba(16, 8, 10, 0.85);
+      border: 1px solid rgba(167, 167, 167, 0.2);
+      color: var(--silver-metal);
+      transition: all 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .state-btn:hover {
+      border-color: rgba(212, 0, 38, 0.65);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .state-btn.active {
+      background: linear-gradient(135deg, rgba(176, 0, 32, 0.45), rgba(112, 0, 0, 0.3));
+      border-color: var(--crimson-bright);
+      color: #ffffff;
+      box-shadow: 0 0 16px rgba(212, 0, 38, 0.35), inset 0 0 10px rgba(212, 0, 38, 0.25);
+    }
+
+    /* Custom subtle scrollbar for compact dock on smaller screens */
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(5, 5, 5, 0.6);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(176, 0, 32, 0.55);
+      border-radius: 2px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Background & Subtle Grid -->
+  <div class="hud-backdrop"></div>
+  <div class="hud-grid-overlay"></div>
+
+  <!-- Primary Interactive Holographic Canvas -->
+  <canvas id="hudCanvas"></canvas>
+
+  <!-- Top Branding Header -->
+  <header class="top-branding-wrap">
+    <div class="brand-title-line">
+      <div class="jarvis-wordmark">
+        IKL <span class="crimson-accent">JARVIS</span><span class="tm-mark">TM</span>
+      </div>
+    </div>
+    <div class="font-mono-tech text-[10px] sm:text-xs tracking-[0.28em] text-[#A7A7A7]/85 mt-1 uppercase">
+      PERSONAL ARTIFICIAL INTELLIGENCE SYSTEM
+    </div>
+    <div class="font-mono-tech text-[9px] sm:text-[10px] tracking-[0.22em] text-[#D40026]/85 mt-0.5 uppercase">
+      IKL TECHNOLOGIES<span class="text-[8px] align-top">TM</span>
+    </div>
+  </header>
+
+  <!-- Bottom Tagline -->
+  <footer class="bottom-tagline-wrap">
+    <div class="tagline-bracket left"></div>
+    <div class="font-mono-tech text-[10px] sm:text-xs tracking-[0.22em] text-[#A7A7A7] uppercase">
+      INTELLIGENCE WITHOUT COMPROMISING PRIVACY.
+    </div>
+    <div class="tagline-bracket right"></div>
+  </footer>
+
+  <!-- Animated Asphalt Legends Inspired Crimson Error / Alert Stack -->
+  <div id="alertStack" class="fixed top-20 right-3 sm:right-6 z-40 flex flex-col gap-2.5 w-[min(92vw,390px)] pointer-events-none"></div>
+
+  <!-- Spoken / Active Dialogue Readout Banner (Snappy Racing/Sci-Fi Transition) -->
+  <div id="dialogueBanner" class="dialogue-box-anim is-exiting fixed bottom-14 sm:bottom-16 left-1/2 z-30 w-[min(92vw,680px)] pointer-events-none">
+    <div class="bg-[#080405]/90 border border-[#B00020]/65 border-l-4 border-l-[#D40026] px-4 py-2.5 shadow-[0_10px_30px_rgba(0,0,0,0.85),0_0_20px_rgba(176,0,32,0.25)] backdrop-blur-md">
+      <div class="flex items-center justify-between gap-2 mb-1">
+        <span class="font-mono-tech text-[10px] tracking-[0.2em] uppercase text-[#D40026] flex items-center gap-2">
+          <span class="inline-block w-1.5 h-1.5 bg-[#D40026] animate-ping"></span>
+          <span id="dialogueSpeaker">IKL JARVIS // VOICE SYNTHESIS</span>
+        </span>
+        <span id="dialogueStateTag" class="font-mono-tech text-[9px] tracking-[0.18em] uppercase text-[#A7A7A7]/75">
+          STATE: SPEAKING
+        </span>
+      </div>
+      <p id="dialogueText" class="text-xs sm:text-sm text-[#e5e5e5] font-mono-tech leading-relaxed tracking-wide">
+        All local neural sub-processors initialized. Zero external telemetry egress detected.
+      </p>
+    </div>
+  </div>
+
+  <!-- Toggle Button for Compact Command Dock -->
+  <button
+    id="dockToggleBtn"
+    type="button"
+    aria-label="Toggle JARVIS Command Dock"
+    class="fixed bottom-3 right-3 sm:bottom-5 sm:right-5 z-30 flex items-center gap-2 px-3 py-2 bg-[#0a0506]/90 hover:bg-[#170609] border border-[#B00020]/70 text-[#e6e6e6] font-mono-tech text-[11px] tracking-[0.16em] uppercase shadow-[0_0_20px_rgba(176,0,32,0.3)] transition-all duration-200 cursor-pointer"
+  >
+    <span class="w-2 h-2 bg-[#D40026] rotate-45 inline-block"></span>
+    <span id="dockToggleLabel">HUD DOCK</span>
+  </button>
+
+  <!-- Collapsible Compact Command Dock (Keeps Central HUD Unobstructed) -->
+  <aside
+    id="commandDock"
+    class="snappy-panel panel-hidden fixed bottom-14 right-3 sm:bottom-16 sm:right-5 z-30 w-[min(94vw,370px)] max-h-[72vh] overflow-y-auto bg-[#080405]/92 border border-[#B00020]/60 p-3.5 shadow-[0_14px_40px_rgba(0,0,0,0.9),0_0_24px_rgba(176,0,32,0.22)] backdrop-blur-md"
+  >
+    <div class="flex items-center justify-between border-b border-[#A7A7A7]/15 pb-2 mb-3">
+      <div>
+        <div class="font-mono-tech text-[10px] tracking-[0.22em] text-[#D40026] uppercase">IKL CORE CONTROL</div>
+        <div class="font-mono-tech text-[10px] text-[#A7A7A7]/70">ACTIVE MODE: <span id="currentModeReadout" class="text-white font-semibold">IDLE</span></div>
+      </div>
+      <button
+        id="closeDockBtn"
+        type="button"
+        class="font-mono-tech text-[10px] tracking-widest px-2 py-1 border border-[#A7A7A7]/25 text-[#A7A7A7] hover:text-white hover:border-[#D40026] cursor-pointer"
+      >
+        HIDE
+      </button>
+    </div>
+
+    <!-- 6 Operational States -->
+    <div class="mb-3">
+      <div class="font-mono-tech text-[9px] tracking-[0.2em] text-[#A7A7A7]/75 uppercase mb-1.5">OPERATIONAL STATE</div>
+      <div class="grid grid-cols-3 gap-1.5" id="stateButtonsGrid">
+        <button data-state="IDLE" class="state-btn active font-mono-tech text-[10px] py-1.5 px-2 tracking-wider uppercase cursor-pointer">IDLE</button>
+        <button data-state="LISTENING" class="state-btn font-mono-tech text-[10px] py-1.5 px-2 tracking-wider uppercase cursor-pointer">LISTENING</button>
+        <button data-state="THINKING" class="state-btn font-mono-tech text-[10px] py-1.5 px-2 tracking-wider uppercase cursor-pointer">THINKING</button>
+        <button data-state="SPEAKING" class="state-btn font-mono-tech text-[10px] py-1.5 px-2 tracking-wider uppercase cursor-pointer">SPEAKING</button>
+        <button data-state="EXECUTING" class="state-btn font-mono-tech text-[10px] py-1.5 px-2 tracking-wider uppercase cursor-pointer">EXECUTING</button>
+        <button data-state="ERROR" class="state-btn font-mono-tech text-[10px] py-1.5 px-2 tracking-wider uppercase cursor-pointer">ERROR</button>
+      </div>
+    </div>
+
+    <!-- Microphone Input Toggle for LISTENING State -->
+    <div class="mb-3 p-2 bg-[#0e0608] border border-[#A7A7A7]/15 flex items-center justify-between gap-2">
+      <div>
+        <div class="font-mono-tech text-[10px] text-[#e0e0e0] tracking-wider uppercase">ACOUSTIC MIC LINK</div>
+        <div id="micStatusText" class="font-mono-tech text-[9px] text-[#A7A7A7]/70">SYNTHETIC SIGNAL READY</div>
+      </div>
+      <button
+        id="micToggleBtn"
+        type="button"
+        class="font-mono-tech text-[10px] px-2.5 py-1 border border-[#B00020] bg-[#700000]/35 hover:bg-[#B00020]/50 text-white uppercase tracking-wider cursor-pointer transition"
+      >
+        ENABLE MIC
+      </button>
+    </div>
+
+    <!-- Voice / Dialogue Trigger -->
+    <div class="mb-3">
+      <div class="font-mono-tech text-[9px] tracking-[0.2em] text-[#A7A7A7]/75 uppercase mb-1.5">SPEECH &amp; DIALOGUE DISPATCH</div>
+      <div class="flex gap-1.5">
+        <input
+          id="dialogueInput"
+          type="text"
+          value="Systems nominal. Local cryptographic enclave locked at 8.42 THz."
+          placeholder="Enter JARVIS transmission..."
+          class="flex-1 min-w-0 bg-[#050505] border border-[#A7A7A7]/25 focus:border-[#D40026] outline-none px-2.5 py-1.5 font-mono-tech text-[11px] text-white placeholder-[#A7A7A7]/40"
+        />
+        <button
+          id="speakBtn"
+          type="button"
+          class="px-3 py-1.5 bg-[#B00020] hover:bg-[#D40026] text-white font-mono-tech text-[10px] tracking-wider uppercase font-semibold cursor-pointer transition shrink-0"
+        >
+          SPEAK
+        </button>
+      </div>
+      <div class="flex flex-wrap gap-1 mt-1.5">
+        <button data-preset="All local neural sub-processors online. Privacy shield active." class="preset-btn font-mono-tech text-[9px] px-2 py-0.5 bg-[#120709] hover:bg-[#240a0e] border border-[#A7A7A7]/15 text-[#A7A7A7] hover:text-white cursor-pointer">
+          PRIVACY CHECK
+        </button>
+        <button data-preset="Running multi-vector trajectory and threat synthesis across local nodes." class="preset-btn font-mono-tech text-[9px] px-2 py-0.5 bg-[#120709] hover:bg-[#240a0e] border border-[#A7A7A7]/15 text-[#A7A7A7] hover:text-white cursor-pointer">
+          SYNTHESIS
+        </button>
+        <button data-preset="Executing precision sweep protocols on sector telemetry." class="preset-btn font-mono-tech text-[9px] px-2 py-0.5 bg-[#120709] hover:bg-[#240a0e] border border-[#A7A7A7]/15 text-[#A7A7A7] hover:text-white cursor-pointer">
+          EXEC SWEEP
+        </button>
+      </div>
+    </div>
+
+    <!-- Asphalt-Style Crimson Error Popup Trigger -->
+    <div>
+      <div class="font-mono-tech text-[9px] tracking-[0.2em] text-[#A7A7A7]/75 uppercase mb-1.5">ALERT SIMULATION</div>
+      <button
+        id="triggerErrorBtn"
+        type="button"
+        class="w-full py-2 px-3 bg-gradient-to-r from-[#700000] via-[#B00020] to-[#700000] hover:from-[#8c0000] hover:via-[#D40026] hover:to-[#8c0000] border border-[#D40026] text-white font-mono-tech text-[10px] font-bold tracking-[0.18em] uppercase shadow-[0_0_18px_rgba(212,0,38,0.35)] cursor-pointer transition"
+      >
+        FIRE CRIMSON ERROR ALERT
+      </button>
+    </div>
+  </aside>
+
+  <script>
+    /**
+     * =========================================================================
+     * IKL JARVIS™ HOLOGRAPHIC HUD ENGINE
+     * Palette strictly restricted to:
+     *   Deep Black: #050505
+     *   Dark Crimson: #700000
+     *   IKL Crimson Red: #B00020
+     *   Bright Crimson Highlights: #D40026
+     *   Metallic Silver: #A7A7A7
+     *   Subtle Greys: #585858 / #383838 / #242424
+     * =========================================================================
+     */
+
+    const PALETTE = {
+      bg: '#050505',
+      darkCrimson: '#700000',
+      iklCrimson: '#B00020',
+      brightCrimson: '#D40026',
+      silver: '#A7A7A7',
+      silverBright: '#DCDCDC',
+      greyMid: '#686868',
+      greyDark: '#363636',
+      greyFaint: '#222222'
+    };
+
+    const canvas = document.getElementById('hudCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // Application & State Machine
+    const STATES = ['IDLE', 'LISTENING', 'THINKING', 'SPEAKING', 'EXECUTING', 'ERROR'];
+    let currentState = 'IDLE';
+    let stateTimer = 0;
+    let lastTime = performance.now();
+    let elapsed = 0;
+
+    // Audio / Speech / Voice Energy
+    let voiceEnergy = 0;        // 0..1 smoothed reactivity during SPEAKING or LISTENING
+    let targetVoiceEnergy = 0;
+    let scanSweepProgress = 0;   // Used in EXECUTING mode
+    let errorStutterPhase = 0;   // Used in ERROR mode
+
+    // Optional Web Audio Microphone Analyzer
+    let audioCtx = null;
+    let analyser = null;
+    let micDataArray = null;
+    let micStream = null;
+    let micActive = false;
+
+    // Pre-generated deterministic constellation nodes & circuit traces for left/right orbital sectors
+    const leftNodes = [];
+    const rightNodes = [];
+    const leftEdges = [];
+    const rightEdges = [];
+
+    function initConstellationNetwork() {
+      leftNodes.length = 0;
+      rightNodes.length = 0;
+      leftEdges.length = 0;
+      rightEdges.length = 0;
+
+      // Left sector (approx 195° to 255° in standard canvas angles, or relative to HUD radius)
+      for (let i = 0; i < 18; i++) {
+        const angle = (Math.PI * 0.82) + (i * 0.055) + Math.sin(i * 2.1) * 0.025;
+        const rNorm = 0.68 + ((i * 37) % 100) / 100 * 0.25;
+        leftNodes.push({ angle, rNorm, phase: i * 0.7, speed: 0.4 + (i % 5) * 0.15 });
+      }
+      for (let i = 0; i < leftNodes.length; i++) {
+        for (let j = i + 1; j < leftNodes.length; j++) {
+          const da = Math.abs(leftNodes[i].angle - leftNodes[j].angle);
+          const dr = Math.abs(leftNodes[i].rNorm - leftNodes[j].rNorm);
+          if (da < 0.17 && dr < 0.18 && leftEdges.length < 24) {
+            leftEdges.push([i, j]);
+          }
+        }
+      }
+
+      // Right sector (approx -25° to 35° / symmetrical across Y axis)
+      for (let i = 0; i < 18; i++) {
+        const angle = (-Math.PI * 0.18) + (i * 0.055) + Math.cos(i * 1.9) * 0.025;
+        const rNorm = 0.68 + ((i * 53 + 19) % 100) / 100 * 0.25;
+        rightNodes.push({ angle, rNorm, phase: i * 0.85, speed: 0.4 + ((i + 2) % 5) * 0.15 });
+      }
+      for (let i = 0; i < rightNodes.length; i++) {
+        for (let j = i + 1; j < rightNodes.length; j++) {
+          const da = Math.abs(rightNodes[i].angle - rightNodes[j].angle);
+          const dr = Math.abs(rightNodes[i].rNorm - rightNodes[j].rNorm);
+          if (da < 0.17 && dr < 0.18 && rightEdges.length < 24) {
+            rightEdges.push([i, j]);
+          }
+        }
+      }
+    }
+    initConstellationNetwork();
+
+    // Side Telemetry State Values
+    const leftBars = Array.from({ length: 16 }, (_, i) => 0.25 + ((i * 29) % 70) / 100);
+    const rightBars = Array.from({ length: 16 }, (_, i) => 0.2 + ((i * 41 + 13) % 75) / 100);
+
+    // Responsive Canvas Sizing
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let cx = 0;
+    let cy = 0;
+    let hudRadius = 260;
+
+    function resizeCanvas() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      cx = width * 0.5;
+      cy = height * 0.505;
+
+      // Ensure central HUD fits cleanly with side telemetry panels & header/footer on desktop & mobile
+      const minDim = Math.min(width, height);
+      if (width < 640) {
+        hudRadius = Math.max(115, minDim * 0.34);
+      } else if (width < 1024) {
+        hudRadius = Math.max(165, Math.min(height * 0.34, width * 0.24));
+      } else {
+        hudRadius = Math.max(210, Math.min(height * 0.365, width * 0.235));
+      }
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    /**
+     * =========================================================================
+     * STATE MACHINE & VOICE / DIALOGUE CONTROLLER
+     * =========================================================================
+     */
+    const modeReadout = document.getElementById('currentModeReadout');
+    const dialogueBanner = document.getElementById('dialogueBanner');
+    const dialogueText = document.getElementById('dialogueText');
+    const dialogueStateTag = document.getElementById('dialogueStateTag');
+    const stateButtons = Array.from(document.querySelectorAll('.state-btn'));
+
+    let dialogueHideTimeout = null;
+    let speechSimInterval = null;
+
+    function setJarvisState(newState, options = {}) {
+      if (!STATES.includes(newState)) return;
+      currentState = newState;
+      stateTimer = 0;
+      modeReadout.textContent = newState;
+      dialogueStateTag.textContent = `STATE: ${newState}`;
+
+      stateButtons.forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.state === newState);
+      });
+
+      if (newState === 'ERROR' && !options.suppressAlert) {
+        fireAsphaltError(
+          options.errorTitle || 'CRITICAL SUBSYSTEM ANOMALY',
+          options.errorDetail || 'Neural ring phase desynchronization detected in core sector 04.'
+        );
+      }
+    }
+
+    function showDialogue(text, durationMs = 4600) {
+      if (dialogueHideTimeout) {
+        clearTimeout(dialogueHideTimeout);
+      }
+      dialogueText.textContent = text;
+      dialogueStateTag.textContent = `STATE: ${currentState}`;
+      dialogueBanner.classList.remove('is-exiting');
+      // Force reflow so transition always triggers cleanly
+      void dialogueBanner.offsetWidth;
+      dialogueBanner.classList.add('is-entering');
+
+      dialogueHideTimeout = setTimeout(() => {
+        dialogueBanner.classList.remove('is-entering');
+        dialogueBanner.classList.add('is-exiting');
+      }, durationMs);
+    }
+
+    function speakDialogue(text) {
+      const cleanText = (text || '').trim();
+      if (!cleanText) return;
+
+      setJarvisState('SPEAKING');
+      showDialogue(cleanText, Math.max(4200, cleanText.length * 75));
+
+      // Clear any previous synthetic speech envelope
+      if (speechSimInterval) {
+        clearInterval(speechSimInterval);
+        speechSimInterval = null;
+      }
+
+      // Attempt Web Speech API synthesis if supported
+      let usedNativeSpeech = false;
+      if ('speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(cleanText);
+          utterance.rate = 1.02;
+          utterance.pitch = 0.88;
+          utterance.volume = 0.9;
+
+          utterance.onstart = () => {
+            targetVoiceEnergy = 0.82;
+          };
+          utterance.onboundary = () => {
+            targetVoiceEnergy = 0.55 + Math.random() * 0.45;
+          };
+          utterance.onend = () => {
+            targetVoiceEnergy = 0;
+            if (speechSimInterval) {
+              clearInterval(speechSimInterval);
+              speechSimInterval = null;
+            }
+            if (currentState === 'SPEAKING') {
+              setJarvisState('IDLE');
+            }
+          };
+          utterance.onerror = () => {
+            // Fallback handled below
+          };
+
+          window.speechSynthesis.speak(utterance);
+          usedNativeSpeech = true;
+        } catch (err) {
+          usedNativeSpeech = false;
+        }
+      }
+
+      // Syllable / cadence animation envelope (works alongside or without audio output)
+      const estimatedDuration = Math.max(2400, cleanText.length * 68);
+      const startTime = performance.now();
+
+      speechSimInterval = setInterval(() => {
+        const now = performance.now();
+        const progress = (now - startTime) / estimatedDuration;
+        if (progress >= 1 && !usedNativeSpeech) {
+          clearInterval(speechSimInterval);
+          speechSimInterval = null;
+          targetVoiceEnergy = 0;
+          if (currentState === 'SPEAKING') {
+            setJarvisState('IDLE');
+          }
+          return;
+        }
+        const syllableWave = Math.abs(Math.sin(now * 0.017)) * Math.abs(Math.cos(now * 0.0073));
+        targetVoiceEnergy = Math.min(1, 0.25 + syllableWave * 0.75);
+      }, 65);
+    }
+
+    // Optional Microphone Input for LISTENING State
+    const micToggleBtn = document.getElementById('micToggleBtn');
+    const micStatusText = document.getElementById('micStatusText');
+
+    async function toggleMicrophone() {
+      if (micActive) {
+        if (micStream) {
+          micStream.getTracks().forEach(t => t.stop());
+          micStream = null;
+        }
+        micActive = false;
+        micToggleBtn.textContent = 'ENABLE MIC';
+        micStatusText.textContent = 'SYNTHETIC SIGNAL READY';
+        return;
+      }
+
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error('MediaDevices unavailable');
+        }
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = audioCtx || new AudioContextClass();
+        if (audioCtx.state === 'suspended') {
+          await audioCtx.resume();
+        }
+        const source = audioCtx.createMediaStreamSource(micStream);
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 128;
+        source.connect(analyser);
+        micDataArray = new Uint8Array(analyser.frequencyBinCount);
+
+        micActive = true;
+        micToggleBtn.textContent = 'DISABLE MIC';
+        micStatusText.textContent = 'LIVE AUDIO STREAM LOCKED';
+        setJarvisState('LISTENING');
+        showDialogue('Acoustic input channel open. Monitoring local voice frequency.', 3400);
+      } catch (err) {
+        micActive = false;
+        micToggleBtn.textContent = 'ENABLE MIC';
+        micStatusText.textContent = 'MIC DENIED — USING SYNTH WAVE';
+        setJarvisState('LISTENING');
+        showDialogue('Microphone permission unavailable. Engaging synthetic acoustic waveform.', 3600);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * ASPHALT LEGENDS INSPIRED ANIMATED CRIMSON ERROR POPUP
+     * =========================================================================
+     */
+    const alertStack = document.getElementById('alertStack');
+    let alertCounter = 100;
+
+    const ERROR_PRESETS = [
+      {
+        code: 'ERR_IKL_409',
+        title: 'PHASE LOCK INTERRUPTED',
+        detail: 'Outer harmonic ring #03 exceeded tolerance threshold during state transition.'
+      },
+      {
+        code: 'ERR_MEM_812',
+        title: 'ENCLAVE BUS CONTENTION',
+        detail: 'Local vector cache flush delayed. Zero external data leakage verified.'
+      },
+      {
+        code: 'ERR_OPT_204',
+        title: 'OPTICAL TELEMETRY DRIFT',
+        detail: 'Radial calibration offset at 270° azimuth. Recalibrating crimson sensors.'
+      }
+    ];
+
+    function fireAsphaltError(customTitle, customDetail) {
+      alertCounter++;
+      const preset = ERROR_PRESETS[alertCounter % ERROR_PRESETS.length];
+      const title = customTitle || preset.title;
+      const detail = customDetail || preset.detail;
+      const code = `SYS-${alertCounter}`;
+
+      const card = document.createElement('div');
+      card.className = 'asphalt-error-card shake-pulse px-4 py-2.5 text-white pointer-events-auto';
+      card.innerHTML = `
+        <div class="unskew-content flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="inline-block px-1.5 py-0.5 bg-[#D40026] text-[#050505] font-mono-tech text-[9px] font-extrabold tracking-widest uppercase">
+                ALERT
+              </span>
+              <span class="font-mono-tech text-[10px] tracking-[0.2em] text-[#ff8a98] uppercase">${code}</span>
+            </div>
+            <div class="font-mono-tech text-xs sm:text-sm font-bold tracking-[0.12em] text-white uppercase mt-1 truncate">
+              ${escapeHtml(title)}
+            </div>
+            <div class="font-mono-tech text-[10px] text-[#e2c4c8] leading-snug mt-0.5">
+              ${escapeHtml(detail)}
+            </div>
+          </div>
+          <button
+            type="button"
+            aria-label="Dismiss Alert"
+            class="dismiss-alert-btn font-mono-tech text-[10px] px-1.5 py-0.5 border border-white/25 hover:border-white text-white/80 hover:text-white uppercase cursor-pointer shrink-0"
+          >
+            ✕
+          </button>
+        </div>
+      `;
+
+      // Cap visible alerts to 3 so screen stays crisp
+      while (alertStack.children.length >= 3) {
+        const oldest = alertStack.firstElementChild;
+        if (oldest) oldest.remove();
+      }
+
+      alertStack.appendChild(card);
+
+      const dismiss = () => {
+        if (card.dataset.dismissed) return;
+        card.dataset.dismissed = '1';
+        card.classList.remove('shake-pulse');
+        card.classList.add('exiting');
+        setTimeout(() => {
+          card.remove();
+        }, 290);
+      };
+
+      card.querySelector('.dismiss-alert-btn').addEventListener('click', dismiss);
+      setTimeout(dismiss, 4200);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /**
+     * =========================================================================
+     * UI CONTROLS WIRING (SNAPPY DOCK, STATE BUTTONS, SPEECH, ERROR)
+     * =========================================================================
+     */
+    const dockToggleBtn = document.getElementById('dockToggleBtn');
+    const closeDockBtn = document.getElementById('closeDockBtn');
+    const commandDock = document.getElementById('commandDock');
+    const dialogueInput = document.getElementById('dialogueInput');
+    const speakBtn = document.getElementById('speakBtn');
+    const triggerErrorBtn = document.getElementById('triggerErrorBtn');
+
+    let dockOpen = false;
+    function setDockOpen(open) {
+      dockOpen = open;
+      if (dockOpen) {
+        commandDock.classList.remove('panel-hidden');
+        commandDock.classList.add('panel-visible');
+      } else {
+        commandDock.classList.remove('panel-visible');
+        commandDock.classList.add('panel-hidden');
+      }
+    }
+
+    dockToggleBtn.addEventListener('click', () => setDockOpen(!dockOpen));
+    closeDockBtn.addEventListener('click', () => setDockOpen(false));
+
+    stateButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetState = btn.dataset.state;
+        setJarvisState(targetState);
+        if (targetState === 'LISTENING') {
+          showDialogue('Listening for voice command. Acoustic ring lock active.', 3400);
+        } else if (targetState === 'THINKING') {
+          showDialogue('Cross-referencing local neural weights and geometric vectors...', 3400);
+        } else if (targetState === 'EXECUTING') {
+          showDialogue('Executing high-precision diagnostic sweep across core rings.', 3400);
+        } else if (targetState === 'SPEAKING') {
+          speakDialogue(dialogueInput.value || 'JARVIS voice output online.');
+        } else if (targetState === 'IDLE') {
+          showDialogue('Standing by in low-draw privacy mode.', 2800);
+        }
+      });
+    });
+
+    micToggleBtn.addEventListener('click', toggleMicrophone);
+
+    speakBtn.addEventListener('click', () => {
+      speakDialogue(dialogueInput.value);
+    });
+
+    dialogueInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        speakDialogue(dialogueInput.value);
+      }
+    });
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const msg = btn.dataset.preset;
+        dialogueInput.value = msg;
+        speakDialogue(msg);
+      });
+    });
+
+    triggerErrorBtn.addEventListener('click', () => {
+      setJarvisState('ERROR', { suppressAlert: true });
+      fireAsphaltError();
+    });
+
+    /**
+     * =========================================================================
+     * HOLOGRAPHIC HUD DRAWING ROUTINES (CENTRAL RADIAL HUD + SIDE TELEMETRY)
+     * =========================================================================
+     */
+
+    function getStateParameters(t) {
+      // Returns speed multipliers, ring activations, and pulse intensities per state
+      let rotBase = 0.14;
+      let outerLock = 0;
+      let thinkingFactor = 0;
+      let speakingPulse = 0;
+      let scanActive = 0;
+      let errorJitter = 0;
+
+      if (currentState === 'IDLE') {
+        rotBase = 0.14;
+        outerLock = 0.25 + 0.1 * Math.sin(t * 1.4);
+      } else if (currentState === 'LISTENING') {
+        rotBase = 0.22;
+        outerLock = 0.85 + 0.15 * Math.sin(t * 4.5);
+      } else if (currentState === 'THINKING') {
+        rotBase = 0.45;
+        thinkingFactor = 1.0;
+        outerLock = 0.6;
+      } else if (currentState === 'SPEAKING') {
+        rotBase = 0.28;
+        speakingPulse = voiceEnergy;
+        outerLock = 0.55 + voiceEnergy * 0.45;
+      } else if (currentState === 'EXECUTING') {
+        rotBase = 0.34;
+        scanActive = 1.0;
+        outerLock = 0.8;
+      } else if (currentState === 'ERROR') {
+        rotBase = 0.04;
+        errorJitter = 1.0;
+        outerLock = 0.4;
+      }
+
+      return { rotBase, outerLock, thinkingFactor, speakingPulse, scanActive, errorJitter };
+    }
+
+    function drawCentralHud(t, params) {
+      const r = hudRadius;
+
+      // Subtle mechanical jitter in ERROR state
+      let jx = 0;
+      let jy = 0;
+      if (params.errorJitter > 0) {
+        const burst = Math.sin(t * 29) * Math.cos(t * 47);
+        jx = burst * 4.2;
+        jy = Math.cos(t * 37) * 3.1;
+      }
+
+      ctx.save();
+      ctx.translate(cx + jx, cy + jy);
+
+      // 1. Ambient crimson core glow
+      const pulseBoost = params.speakingPulse * 0.14 + (currentState === 'ERROR' ? 0.12 * Math.abs(Math.sin(t * 11)) : 0);
+      const coreGrad = ctx.createRadialGradient(0, 0, r * 0.04, 0, 0, r * 1.18);
+      coreGrad.addColorStop(0, `rgba(212, 0, 38, ${0.18 + pulseBoost})`);
+      coreGrad.addColorStop(0.35, `rgba(176, 0, 32, ${0.11 + pulseBoost * 0.7})`);
+      coreGrad.addColorStop(0.72, 'rgba(112, 0, 0, 0.05)');
+      coreGrad.addColorStop(1, 'rgba(5, 5, 5, 0)');
+      ctx.fillStyle = coreGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 1.18, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 2. Outermost Precision Degree Ring (0° to 330° / 360°)
+      const outerDegRadius = r * 1.06;
+      ctx.strokeStyle = 'rgba(167, 167, 167, 0.24)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(0, 0, outerDegRadius, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Degree ticks & labels every 30°, minor ticks every 5°
+      const showLabels = r > 135;
+      for (let deg = 0; deg < 360; deg += 5) {
+        const rad = ((deg - 90) * Math.PI) / 180;
+        const isMajor30 = deg % 30 === 0;
+        const isMid10 = deg % 10 === 0;
+        const tickLen = isMajor30 ? 9 : isMid10 ? 5.5 : 3;
+
+        ctx.strokeStyle = isMajor30
+          ? 'rgba(212, 0, 38, 0.8)'
+          : isMid10
+            ? 'rgba(167, 167, 167, 0.42)'
+            : 'rgba(167, 167, 167, 0.18)';
+        ctx.lineWidth = isMajor30 ? 1.4 : 0.8;
+
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(rad) * outerDegRadius, Math.sin(rad) * outerDegRadius);
+        ctx.lineTo(Math.cos(rad) * (outerDegRadius - tickLen), Math.sin(rad) * (outerDegRadius - tickLen));
+        ctx.stroke();
+
+        if (isMajor30 && showLabels) {
+          const labelR = outerDegRadius + (r < 185 ? 12 : 16);
+          const lx = Math.cos(rad) * labelR;
+          const ly = Math.sin(rad) * labelR;
+          ctx.fillStyle = deg % 90 === 0 ? PALETTE.brightCrimson : 'rgba(167, 167, 167, 0.72)';
+          ctx.font = `${Math.max(8, Math.round(r * 0.036))}px "JetBrains Mono", monospace`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`${deg}°`, lx, ly);
+        }
+      }
+
+      // 3. Outer Segmented Crimson Arcs (Activate in LISTENING / THINKING / SPEAKING)
+      const outerArcAngle = t * params.rotBase * (1 + params.thinkingFactor * 1.9);
+      ctx.save();
+      ctx.rotate(outerArcAngle);
+
+      const segCount = 6;
+      for (let i = 0; i < segCount; i++) {
+        const startA = (i * Math.PI * 2) / segCount + 0.08;
+        const endA = ((i + 0.62) * Math.PI * 2) / segCount;
+        const arcR = r * 0.96;
+
+        ctx.strokeStyle = i % 2 === 0
+          ? `rgba(212, 0, 38, ${0.42 + params.outerLock * 0.45})`
+          : `rgba(176, 0, 32, ${0.32 + params.outerLock * 0.35})`;
+        ctx.lineWidth = 2 + params.outerLock * 1.4;
+        ctx.beginPath();
+        ctx.arc(0, 0, arcR, startA, endA);
+        ctx.stroke();
+
+        // Node dot at segment end
+        const nx = Math.cos(endA) * arcR;
+        const ny = Math.sin(endA) * arcR;
+        ctx.fillStyle = currentState === 'ERROR' && i === 1 ? PALETTE.silverBright : PALETTE.brightCrimson;
+        ctx.beginPath();
+        ctx.arc(nx, ny, 2.2 + params.speakingPulse * 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // 4. Constellation Node Network & Circuit Traces in Left & Right Sectors
+      drawSectorConstellation(r, t, params, leftNodes, leftEdges);
+      drawSectorConstellation(r, t, params, rightNodes, rightEdges);
+
+      // 5. Fine Radial Hairlines & Precision Crosshairs
+      ctx.save();
+      ctx.strokeStyle = 'rgba(167, 167, 167, 0.14)';
+      ctx.lineWidth = 0.8;
+      for (let i = 0; i < 12; i++) {
+        const a = (i * Math.PI) / 6;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * (r * 0.22), Math.sin(a) * (r * 0.22));
+        ctx.lineTo(Math.cos(a) * (r * 0.92), Math.sin(a) * (r * 0.92));
+        ctx.stroke();
+      }
+      // Primary horizontal & vertical axes
+      ctx.strokeStyle = 'rgba(212, 0, 38, 0.36)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(-r * 1.12, 0);
+      ctx.lineTo(r * 1.12, 0);
+      ctx.moveTo(0, -r * 1.12);
+      ctx.lineTo(0, r * 1.12);
+      ctx.stroke();
+      ctx.restore();
+
+      // 6. Mid-Level Counter-Rotating Technical Ring with Fine Tick Array
+      const midRot = -t * params.rotBase * (0.75 + params.thinkingFactor * 2.4);
+      ctx.save();
+      ctx.rotate(midRot);
+
+      const midR = r * 0.76;
+      ctx.strokeStyle = 'rgba(167, 167, 167, 0.32)';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.arc(0, 0, midR, 0, Math.PI * 2);
+      ctx.stroke();
+
+      const fineTicks = 96;
+      for (let i = 0; i < fineTicks; i++) {
+        const a = (i * Math.PI * 2) / fineTicks;
+        const len = i % 8 === 0 ? 7 : i % 4 === 0 ? 4.5 : 2.5;
+        ctx.strokeStyle = i % 8 === 0 ? 'rgba(212, 0, 38, 0.78)' : 'rgba(167, 167, 167, 0.25)';
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * (midR - len * 0.5), Math.sin(a) * (midR - len * 0.5));
+        ctx.lineTo(Math.cos(a) * (midR + len * 0.5), Math.sin(a) * (midR + len * 0.5));
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 7. Harmonic Circular Waveform Ring (Reacts to SPEAKING, LISTENING, and ambient drift)
+      const waveBaseR = r * 0.58;
+      const wavePoints = 128;
+      const waveAmp =
+        r *
+        (0.014 +
+          params.speakingPulse * 0.085 +
+          (currentState === 'LISTENING' ? 0.035 + voiceEnergy * 0.075 : 0) +
+          (currentState === 'THINKING' ? 0.025 : 0) +
+          (currentState === 'ERROR' ? 0.03 * Math.abs(Math.sin(t * 23)) : 0));
+
+      ctx.save();
+      ctx.rotate(t * 0.22);
+      ctx.beginPath();
+      for (let i = 0; i <= wavePoints; i++) {
+        const theta = (i / wavePoints) * Math.PI * 2;
+        const harmonic1 = Math.sin(theta * 12 - t * 5.2);
+        const harmonic2 = Math.cos(theta * 23 + t * 7.8) * 0.55;
+        const harmonic3 = Math.sin(theta * 5 + t * 3.1) * 0.4;
+        const env = 0.65 + 0.35 * Math.sin(theta * 4 + t * 2);
+        const radVal = waveBaseR + (harmonic1 + harmonic2 + harmonic3) * waveAmp * env;
+        const px = Math.cos(theta) * radVal;
+        const py = Math.sin(theta) * radVal;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.strokeStyle =
+        params.speakingPulse > 0.25 || currentState === 'ERROR'
+          ? PALETTE.brightCrimson
+          : 'rgba(212, 0, 38, 0.72)';
+      ctx.lineWidth = 1.4 + params.speakingPulse * 1.6;
+      ctx.stroke();
+      ctx.restore();
+
+      // 8. Inner Core Rings & Pulsing Heartbeat Core
+      const innerRot = t * params.rotBase * (1.5 + params.thinkingFactor * 3.2);
+      ctx.save();
+      ctx.rotate(innerRot);
+
+      const coreRingR = r * 0.38;
+      ctx.strokeStyle = 'rgba(176, 0, 32, 0.65)';
+      ctx.lineWidth = 1.5;
+      for (let i = 0; i < 4; i++) {
+        const s = (i * Math.PI) / 2 + 0.2;
+        const e = ((i + 0.5) * Math.PI) / 2 - 0.2;
+        ctx.beginPath();
+        ctx.arc(0, 0, coreRingR, s, e);
+        ctx.stroke();
+      }
+
+      // Inner silver precision ring
+      ctx.strokeStyle = 'rgba(167, 167, 167, 0.42)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.26, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Center core nucleus pulsing with voice or state
+      const nucleusR = r * (0.09 + params.speakingPulse * 0.055 + 0.012 * Math.sin(t * 3.2));
+      const nucGrad = ctx.createRadialGradient(0, 0, 1, 0, 0, nucleusR * 1.8);
+      nucGrad.addColorStop(0, '#ffffff');
+      nucGrad.addColorStop(0.28, PALETTE.brightCrimson);
+      nucGrad.addColorStop(0.75, PALETTE.iklCrimson);
+      nucGrad.addColorStop(1, 'rgba(112, 0, 0, 0)');
+      ctx.fillStyle = nucGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, nucleusR * 1.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+
+      // 9. EXECUTING Mode Scanning Sweep Beam & Lock Brackets
+      if (params.scanActive > 0) {
+        const sweepAngle = (t * 2.1) % (Math.PI * 2);
+        ctx.save();
+        ctx.rotate(sweepAngle);
+        const gradSweep = ctx.createLinearGradient(0, 0, r * 1.08, 0);
+        gradSweep.addColorStop(0, 'rgba(212, 0, 38, 0.02)');
+        gradSweep.addColorStop(0.7, 'rgba(212, 0, 38, 0.16)');
+        gradSweep.addColorStop(1, 'rgba(212, 0, 38, 0.65)');
+        ctx.fillStyle = gradSweep;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, r * 1.08, -0.14, 0.14);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = PALETTE.brightCrimson;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(r * 0.18, 0);
+        ctx.lineTo(r * 1.1, 0);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 10. Subtle Technical Readouts Flanking Lower Ring (matching reference layout)
+      if (r > 150) {
+        ctx.font = `${Math.max(8, Math.round(r * 0.032))}px "JetBrains Mono", monospace`;
+        ctx.fillStyle = 'rgba(167, 167, 167, 0.58)';
+        ctx.textAlign = 'right';
+        ctx.fillText('FREQUENCY: 8.42 THz', -r * 0.24, r * 1.12);
+        ctx.fillText('AUTH: IKL TECHNOLOGIES', -r * 0.24, r * 1.17);
+
+        ctx.textAlign = 'left';
+        ctx.fillText('DATA STREAM: ENCRYPTED', r * 0.24, r * 1.12);
+        ctx.fillStyle = currentState === 'ERROR' ? PALETTE.brightCrimson : 'rgba(167, 167, 167, 0.58)';
+        ctx.fillText(`MODE: ${currentState}`, r * 0.24, r * 1.17);
+      }
+
+      ctx.restore();
+    }
+
+    function drawSectorConstellation(r, t, params, nodes, edges) {
+      const pulse = 0.5 + 0.5 * Math.sin(t * (2.2 + params.thinkingFactor * 4));
+      ctx.save();
+
+      // Draw edges
+      edges.forEach(([i, j], idx) => {
+        const a = nodes[i];
+        const b = nodes[j];
+        const angA = a.angle + Math.sin(t * a.speed + a.phase) * 0.015;
+        const angB = b.angle + Math.sin(t * b.speed + b.phase) * 0.015;
+        const radA = r * a.rNorm;
+        const radB = r * b.rNorm;
+
+        const x1 = Math.cos(angA) * radA;
+        const y1 = Math.sin(angA) * radA;
+        const x2 = Math.cos(angB) * radB;
+        const y2 = Math.sin(angB) * radB;
+
+        const highlight = (idx % 4 === 0) ? (0.28 + pulse * 0.35 + params.thinkingFactor * 0.35) : 0.14;
+        ctx.strokeStyle = `rgba(176, 0, 32, ${Math.min(0.95, highlight)})`;
+        ctx.lineWidth = 0.85;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      });
+
+      // Draw nodes
+      nodes.forEach((n, idx) => {
+        const ang = n.angle + Math.sin(t * n.speed + n.phase) * 0.015;
+        const rad = r * n.rNorm;
+        const x = Math.cos(ang) * rad;
+        const y = Math.sin(ang) * rad;
+        const lit = 0.45 + 0.55 * Math.sin(t * 3 + n.phase + params.speakingPulse * 4);
+
+        ctx.fillStyle = idx % 3 === 0 ? `rgba(212, 0, 38, ${lit})` : `rgba(167, 167, 167, ${lit * 0.7})`;
+        ctx.beginPath();
+        ctx.arc(x, y, idx % 3 === 0 ? 2.2 : 1.5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.restore();
+    }
+
+    /**
+     * Draws Left & Right Side Telemetry Modules:
+     * - Spectrum / Graph bars
+     * - Waveform monitors inside brackets
+     * - Circular gauge indicator
+     * - Vertical degree/telemetry scale bars
+     */
+    function drawSideTelemetryPanels(t, params) {
+      // Hide side panels on narrow mobile viewports to keep central HUD clean and uncrowded
+      if (width < 768) return;
+
+      const panelW = Math.min(210, Math.max(145, width * 0.145));
+      const leftX = Math.max(16, width * 0.025);
+      const rightX = width - panelW - Math.max(16, width * 0.025);
+      const topY = Math.max(86, height * 0.14);
+      const availH = Math.max(320, height - topY - 76);
+
+      // Update bar values dynamically based on state & voice energy
+      for (let i = 0; i < leftBars.length; i++) {
+        const reactivity =
+          0.18 +
+          0.35 * Math.abs(Math.sin(t * (1.8 + (i % 5) * 0.45) + i * 0.6)) +
+          params.speakingPulse * 0.42 * Math.abs(Math.cos(t * 9 + i)) +
+          (currentState === 'EXECUTING' ? 0.28 * Math.abs(Math.sin(t * 6 - i * 0.4)) : 0);
+        leftBars[i] += (Math.min(1, reactivity) - leftBars[i]) * 0.18;
+
+        const rReactivity =
+          0.16 +
+          0.32 * Math.abs(Math.cos(t * (2.1 + (i % 4) * 0.5) + i * 0.8)) +
+          params.speakingPulse * 0.46 * Math.abs(Math.sin(t * 10 + i * 0.7)) +
+          (currentState === 'LISTENING' ? 0.35 * voiceEnergy * Math.abs(Math.sin(t * 7 + i)) : 0);
+        rightBars[i] += (Math.min(1, rReactivity) - rightBars[i]) * 0.18;
+      }
+
+      ctx.save();
+
+      // --- LEFT TELEMETRY COLUMN ---
+      drawTelemetryHeader(leftX, topY, panelW, 'SYSTEM CORE LOAD', currentState === 'ERROR' ? 'WARN' : 'NOMINAL');
+
+      // Area / Line Telemetry Plot
+      const plotY = topY + 22;
+      const plotH = Math.min(54, availH * 0.13);
+      drawBracketedBox(leftX, plotY, panelW, plotH);
+      ctx.beginPath();
+      for (let i = 0; i <= 24; i++) {
+        const px = leftX + 8 + (i / 24) * (panelW - 16);
+        const val =
+          0.52 +
+          0.26 * Math.sin(i * 0.45 + t * 1.9) +
+          params.speakingPulse * 0.18 * Math.cos(i * 0.9 - t * 8);
+        const py = plotY + plotH - 8 - val * (plotH - 16);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = PALETTE.brightCrimson;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      // Waveform Monitor inside Left Brackets
+      const waveY = plotY + plotH + 18;
+      const waveH = Math.min(56, availH * 0.13);
+      drawBracketedBox(leftX, waveY, panelW, waveH);
+      drawHorizontalWaveform(leftX + 8, waveY + waveH * 0.5, panelW - 16, waveH * 0.34, t, params);
+
+      // Vertical Telemetry Scale Ruler on Left Inner Edge
+      const rulerX = leftX + panelW + 10;
+      const rulerTop = topY + 12;
+      const rulerBot = topY + Math.min(availH * 0.78, 380);
+      drawVerticalScale(rulerX, rulerTop, rulerBot, t, true);
+
+      // Spectrum Bar Graph on Lower Left
+      const barY = waveY + waveH + 22;
+      const barH = Math.min(64, availH * 0.15);
+      drawBarSpectrum(leftX, barY, panelW, barH, leftBars);
+
+      // Circular Dial Gauge on Bottom Left
+      const dialR = Math.min(28, panelW * 0.16);
+      const dialCx = leftX + dialR + 6;
+      const dialCy = barY + barH + dialR + 16;
+      drawMiniGauge(dialCx, dialCy, dialR, t, params);
+
+      // --- RIGHT TELEMETRY COLUMN ---
+      drawTelemetryHeader(rightX, topY, panelW, 'SIGNAL HARMONICS', currentState === 'SPEAKING' ? 'ACTIVE' : 'LOCKED');
+
+      // Right Top Waveform Array
+      const rWaveY = topY + 22;
+      const rWaveH = Math.min(54, availH * 0.13);
+      drawBracketedBox(rightX, rWaveY, panelW, rWaveH);
+      drawHorizontalWaveform(rightX + 8, rWaveY + rWaveH * 0.5, panelW - 16, rWaveH * 0.36, t + 1.7, params);
+
+      // Right Dual-Trace Oscilloscope Box
+      const oscY = rWaveY + rWaveH + 18;
+      const oscH = Math.min(56, availH * 0.13);
+      drawBracketedBox(rightX, oscY, panelW, oscH);
+      drawDualTrace(rightX + 8, oscY + oscH * 0.5, panelW - 16, oscH * 0.32, t, params);
+
+      // Vertical Telemetry Scale Ruler on Right Inner Edge
+      const rRulerX = rightX - 10;
+      drawVerticalScale(rRulerX, rulerTop, rulerBot, t, false);
+
+      // Right Spectrum Bar Graph
+      const rBarY = oscY + oscH + 22;
+      const rBarH = Math.min(64, availH * 0.15);
+      drawBarSpectrum(rightX, rBarY, panelW, rBarH, rightBars);
+
+      // Right Technical Status Bars
+      const statusY = rBarY + rBarH + 16;
+      ctx.font = '9px "JetBrains Mono", monospace';
+      ctx.fillStyle = 'rgba(167, 167, 167, 0.72)';
+      ctx.textAlign = 'left';
+      ctx.fillText('PRIVACY ENCLAVE // LOCAL ONLY', rightX, statusY);
+      ctx.fillStyle = 'rgba(212, 0, 38, 0.85)';
+      ctx.fillText('TELEMETRY EGRESS : 0.00 KB/S', rightX, statusY + 13);
+
+      ctx.restore();
+    }
+
+    function drawTelemetryHeader(x, y, w, title, badge) {
+      ctx.font = '9.5px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = 'rgba(167, 167, 167, 0.82)';
+      ctx.fillText(title, x, y + 10);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = badge === 'WARN' ? PALETTE.brightCrimson : 'rgba(212, 0, 38, 0.85)';
+      ctx.fillText(badge, x + w, y + 10);
+
+      ctx.strokeStyle = 'rgba(167, 167, 167, 0.22)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x, y + 15);
+      ctx.lineTo(x + w, y + 15);
+      ctx.stroke();
+    }
+
+    function drawBracketedBox(x, y, w, h) {
+      const bLen = 8;
+      ctx.strokeStyle = 'rgba(167, 167, 167, 0.35)';
+      ctx.lineWidth = 1;
+
+      // Top-left & bottom-left brackets
+      ctx.beginPath();
+      ctx.moveTo(x + bLen, y);
+      ctx.lineTo(x, y);
+      ctx.lineTo(x, y + h);
+      ctx.lineTo(x + bLen, y + h);
+      ctx.stroke();
+
+      // Top-right & bottom-right brackets
+      ctx.beginPath();
+      ctx.moveTo(x + w - bLen, y);
+      ctx.lineTo(x + w, y);
+      ctx.lineTo(x + w, y + h);
+      ctx.lineTo(x + w - bLen, y + h);
+      ctx.stroke();
+
+      // Subtle fill
+      ctx.fillStyle = 'rgba(176, 0, 32, 0.045)';
+      ctx.fillRect(x + 1, y + 1, w - 2, h - 2);
+    }
+
+    function drawHorizontalWaveform(x, midY, w, ampBase, t, params) {
+      const amp = ampBase * (0.35 + params.speakingPulse * 0.9 + (currentState === 'LISTENING' ? 0.45 + voiceEnergy * 0.6 : 0));
+      ctx.beginPath();
+      const steps = 48;
+      for (let i = 0; i <= steps; i++) {
+        const u = i / steps;
+        const px = x + u * w;
+        const env = Math.sin(u * Math.PI);
+        const y =
+          midY +
+          Math.sin(u * 22 - t * 9) *
+            Math.cos(u * 9 + t * 4) *
+            amp *
+            env;
+        if (i === 0) ctx.moveTo(px, y);
+        else ctx.lineTo(px, y);
+      }
+      ctx.strokeStyle = PALETTE.brightCrimson;
+      ctx.lineWidth = 1.3;
+      ctx.stroke();
+    }
+
+    function drawDualTrace(x, midY, w, ampBase, t, params) {
+      const amp = ampBase * (0.45 + params.speakingPulse * 0.75);
+
+      // Silver wave
+      ctx.beginPath();
+      for (let i = 0; i <= 36; i++) {
+        const u = i / 36;
+        const px = x + u * w;
+        const py = midY + Math.sin(u * 12 + t * 3.2) * amp * 0.7;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = 'rgba(167, 167, 167, 0.55)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Crimson wave
+      ctx.beginPath();
+      for (let i = 0; i <= 36; i++) {
+        const u = i / 36;
+        const px = x + u * w;
+        const py = midY + Math.cos(u * 16 - t * 4.6) * amp * 0.85;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = PALETTE.iklCrimson;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
+
+    function drawBarSpectrum(x, y, w, h, bars) {
+      const count = bars.length;
+      const gap = 3;
+      const barW = Math.max(2, (w - gap * (count - 1)) / count);
+
+      for (let i = 0; i < count; i++) {
+        const val = bars[i];
+        const bh = Math.max(3, val * h);
+        const bx = x + i * (barW + gap);
+        const by = y + h - bh;
+
+        ctx.fillStyle = val > 0.72 ? PALETTE.brightCrimson : i % 3 === 0 ? PALETTE.iklCrimson : 'rgba(167, 167, 167, 0.45)';
+        ctx.fillRect(bx, by, barW, bh);
+      }
+
+      // Baseline
+      ctx.strokeStyle = 'rgba(167, 167, 167, 0.25)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x, y + h + 2);
+      ctx.lineTo(x + w, y + h + 2);
+      ctx.stroke();
+    }
+
+    function drawMiniGauge(gx, gy, r, t, params) {
+      ctx.strokeStyle = 'rgba(167, 167, 167, 0.32)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(gx, gy, r, 0, Math.PI * 2);
+      ctx.stroke();
+
+      const needleAngle = -Math.PI * 0.5 + Math.sin(t * 1.8) * 1.3 + params.speakingPulse * 0.8;
+      ctx.strokeStyle = PALETTE.brightCrimson;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(gx, gy);
+      ctx.lineTo(gx + Math.cos(needleAngle) * (r - 4), gy + Math.sin(needleAngle) * (r - 4));
+      ctx.stroke();
+
+      ctx.fillStyle = PALETTE.silver;
+      ctx.beginPath();
+      ctx.arc(gx, gy, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawVerticalScale(x, topY, botY, t, isLeft) {
+      const span = botY - topY;
+      ctx.strokeStyle = 'rgba(167, 167, 167, 0.25)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x, topY);
+      ctx.lineTo(x, botY);
+      ctx.stroke();
+
+      const ticks = 25;
+      for (let i = 0; i <= ticks; i++) {
+        const u = i / ticks;
+        const ty = topY + u * span;
+        const major = i % 5 === 0;
+        const len = major ? 7 : 3.5;
+        const dir = isLeft ? 1 : -1;
+
+        ctx.strokeStyle = major ? 'rgba(212, 0, 38, 0.75)' : 'rgba(167, 167, 167, 0.28)';
+        ctx.beginPath();
+        ctx.moveTo(x, ty);
+        ctx.lineTo(x + dir * len, ty);
+        ctx.stroke();
+      }
+
+      // Moving indicator chevron
+      const markerU = 0.5 + 0.38 * Math.sin(t * 1.3 + (isLeft ? 0 : 2.1));
+      const my = topY + markerU * span;
+      const dir = isLeft ? 1 : -1;
+      ctx.fillStyle = PALETTE.brightCrimson;
+      ctx.beginPath();
+      ctx.moveTo(x, my);
+      ctx.lineTo(x + dir * 7, my - 4);
+      ctx.lineTo(x + dir * 7, my + 4);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    /**
+     * =========================================================================
+     * MAIN ANIMATION LOOP
+     * =========================================================================
+     */
+    function animate(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      elapsed += dt;
+      stateTimer += dt;
+
+      // Update microphone or synthetic voice reactivity
+      if (micActive && analyser && micDataArray) {
+        analyser.getByteFrequencyData(micDataArray);
+        let sum = 0;
+        for (let i = 0; i < micDataArray.length; i++) {
+          sum += micDataArray[i];
+        }
+        const avg = sum / (micDataArray.length * 255);
+        targetVoiceEnergy = Math.min(1, avg * 2.4);
+      } else if (currentState === 'LISTENING') {
+        targetVoiceEnergy = 0.25 + 0.35 * Math.abs(Math.sin(elapsed * 4.2));
+      } else if (currentState !== 'SPEAKING') {
+        targetVoiceEnergy *= 0.88;
+      }
+
+      voiceEnergy += (targetVoiceEnergy - voiceEnergy) * 0.22;
+
+      // Clear full frame cleanly
+      ctx.clearRect(0, 0, width, height);
+
+      const params = getStateParameters(elapsed);
+      drawCentralHud(elapsed, params);
+      drawSideTelemetryPanels(elapsed, params);
+
+      requestAnimationFrame(animate);
+    }
+
+    // Initial welcome dispatch after brief boot beat
+    setTimeout(() => {
+      showDialogue('IKL JARVIS™ core synchronized. Select any operational state or trigger voice dispatch.', 4200);
+    }, 350);
+
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>

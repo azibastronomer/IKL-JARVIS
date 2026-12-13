@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">IKL JARVIS Link</string>
+    <string name="channel_name">IKL JARVIS Home Alerts</string>
+    <string name="channel_desc">Real-time home telemetry, security, and attention alerts from JARVIS.</string>
+</resources>

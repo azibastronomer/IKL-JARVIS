@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.IKLJarvisClient" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/bg_obsidian</item>
+        <item name="android:statusBarColor">@color/bg_obsidian</item>
+        <item name="android:navigationBarColor">@color/bg_obsidian</item>
+        <item name="colorPrimary">@color/crimson_ikl</item>
+        <item name="colorPrimaryDark">@color/crimson_dark</item>
+        <item name="colorAccent">@color/crimson_bright</item>
+    </style>
+</resources>

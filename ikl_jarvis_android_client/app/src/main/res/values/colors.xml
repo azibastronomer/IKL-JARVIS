@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg_obsidian">#050505</color>
+    <color name="panel_bg">#100608</color>
+    <color name="crimson_dark">#700000</color>
+    <color name="crimson_ikl">#B00020</color>
+    <color name="crimson_bright">#D40026</color>
+    <color name="silver_metal">#A7A7A7</color>
+    <color name="text_white">#F2F2F2</color>
+</resources>
